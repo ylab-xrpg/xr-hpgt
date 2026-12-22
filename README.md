@@ -3,7 +3,7 @@
 </p>
 
 <h2 align="center">
-	Spatiotemporal Calibration and Ground Truth Estimation for High-Precision SLAM Benchmarking
+	Spatiotemporal Calibration and Ground Truth Estimation for High-Precision SLAM Benchmarking in Extended Reality
 </h2>
 
 ## 📖 Overview
@@ -84,8 +84,10 @@ docker run --rm -it \
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j"$(nproc)"
 
-# 5) Run the simulated example
-./build/bin/RunHPGT data/simulated
+# 5) Run the simulated example and save results under build/
+./build/bin/RunHPGT \
+	data/simulated/hpgt_config.json data/simulated \
+	build/hpgt_output_calib.json build/hpgt_output_traj.txt
 ```
 
 ---
@@ -215,20 +217,20 @@ output files must already exist.
 
 ### Run with Simulated Data
 
-Compact form:
+The compact form overwrites the two example output files in `data/simulated`.
 
 ```bash
 ./build/bin/RunHPGT data/simulated
 ```
 
-Explicit form:
+To keep those files intact, write the results to `build/` using the explicit form.
 
 ```bash
 ./build/bin/RunHPGT \
 	data/simulated/hpgt_config.json \
 	data/simulated \
-	data/simulated/hpgt_output_calib.json \
-	data/simulated/hpgt_output_traj.txt
+	build/hpgt_output_calib.json \
+	build/hpgt_output_traj.txt
 ```
 
 The example contains two pose sequences (`mocap.txt` and `dut.txt`) and two IMU
@@ -296,9 +298,10 @@ Whitespace around commas is accepted. An optional header is detected only on
 the first non-empty line by the word `timestamp`. Angular velocity is measured
 in radians per second and acceleration in metres per second squared.
 
-The output trajectory uses the pose-file layout and represents `T_G_B`: the
-body-frame pose in the gravity-aligned system world frame, timestamped in the
-body-frame clock.
+The output trajectory uses the pose-file layout. It gives the pose of the body
+in the system world frame (`T_G_B`) with timestamps in the body clock.
+HPGT uses IMU data to align the world frame with gravity during spatial
+calibration. With pose data alone, it uses the selected pose sensor's world frame.
 
 ---
 
@@ -329,24 +332,26 @@ reference.
 
 For technical details, refer to:
 
-- Shu Z, Bei S, Li L, et al. Spatiotemporal Calibration and Ground Truth
-  Estimation for High-Precision SLAM Benchmarking in Extended Reality. *IEEE
-  Transactions on Visualization and Computer Graphics*, 2025, **31**(11):
-  9899-9909. [[IEEE Xplore](https://ieeexplore.ieee.org/abstract/document/11190003)]
+- Zichao Shu, Shitao Bei, Lijun Li, and Zetao Chen.
+  Spatiotemporal Calibration and Ground Truth Estimation for High-Precision
+  SLAM Benchmarking in Extended Reality. *IEEE Transactions on Visualization
+  and Computer Graphics*, 2025, **31**(11), 9899–9909.
+  [[IEEE Xplore](https://ieeexplore.ieee.org/abstract/document/11190003)]
   [[arXiv](https://arxiv.org/pdf/2512.07221)]
 
 If you use HPGT in your research, please cite:
 
 ```bibtex
 @article{shu2025spatiotemporal,
-  title   = {Spatiotemporal Calibration and Ground Truth Estimation for High-Precision SLAM Benchmarking in Extended Reality},
-  author  = {Shu, Zichao and Bei, Sizhi and Li, Liang and others},
+  title   = {Spatiotemporal Calibration and Ground Truth Estimation for High-Precision {SLAM} Benchmarking in Extended Reality},
+  author  = {Shu, Zichao and Bei, Shitao and Li, Lijun and Chen, Zetao},
   journal = {IEEE Transactions on Visualization and Computer Graphics},
   year    = {2025},
   volume  = {31},
   number  = {11},
   pages   = {9899--9909},
-  url     = {https://ieeexplore.ieee.org/abstract/document/11190003/},
+  doi     = {10.1109/TVCG.2025.3616838},
+  url     = {https://ieeexplore.ieee.org/abstract/document/11190003},
   note    = {arXiv:2512.07221}
 }
 ```
